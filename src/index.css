@@ -1,0 +1,1852 @@
+@import 'tailwindcss';
+
+/* Wide landscape screens and phones held sideways: the name can sit either side of the portrait */
+@custom-variant wide {
+  @media (min-width: 1024px) and (orientation: landscape) {
+    @slot;
+  }
+  @media (orientation: landscape) and (max-height: 540px) {
+    @slot;
+  }
+}
+
+@theme {
+  --font-sans: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Newsreader Variable', ui-serif, Georgia, serif;
+  --font-mono: 'Geist Mono Variable', ui-monospace, Menlo, monospace;
+
+  /* Matte black: the page, raised surfaces and hover steps */
+  --color-paper: #0f0f0e;
+  --color-paper-2: #181817;
+  --color-paper-3: #222220;
+  /* Warm off-white text in three strengths */
+  --color-ink: #edebe6;
+  --color-ink-2: #a4a29c;
+  --color-ink-3: #807e78;
+  --color-night: #070707;
+  --color-night-2: #161615;
+
+  --ease-out-soft: cubic-bezier(0.2, 0.7, 0.1, 1);
+}
+
+html {
+  color-scheme: dark;
+  background: var(--color-night);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  background: var(--color-night);
+}
+
+::selection {
+  background: var(--color-ink);
+  color: var(--color-paper);
+}
+
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+/* Reveal on scroll */
+[data-reveal] {
+  opacity: 0;
+  transform: translateY(24px);
+  transition:
+    opacity 900ms var(--ease-out-soft),
+    transform 900ms var(--ease-out-soft);
+  transition-delay: calc(var(--d, 0) * 80ms);
+}
+[data-reveal].is-in {
+  opacity: 1;
+  transform: none;
+}
+/* The contact footer sits pinned under the page, so it opens on its own signal */
+[data-ct] {
+  opacity: 0;
+  transform: translateY(24px);
+  transition:
+    opacity 900ms var(--ease-out-soft),
+    transform 900ms var(--ease-out-soft);
+  transition-delay: calc(var(--d, 0) * 90ms);
+}
+[data-ct].is-in {
+  opacity: 1;
+  transform: none;
+}
+
+/* Screenshot plates open up from the bottom */
+.plate {
+  clip-path: inset(14% 0 0 0 round 20px);
+  transition: clip-path 1200ms var(--ease-out-soft);
+}
+.plate img {
+  transform: scale(1.12);
+  transition: transform 1400ms var(--ease-out-soft);
+}
+.plate.is-in {
+  clip-path: inset(0 0 0 0 round 20px);
+}
+.plate.is-in img {
+  transform: scale(1);
+}
+@media (hover: hover) {
+  .plate.is-in:hover img {
+    transform: scale(1.025);
+    transition-duration: 700ms;
+  }
+}
+
+/* Headline lines rise out of a mask */
+.line {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.06em;
+  margin-bottom: -0.06em;
+}
+.line > span {
+  display: block;
+  transform: translateY(105%);
+  transition: transform 1000ms var(--ease-out-soft);
+  transition-delay: calc(var(--d, 0) * 90ms);
+}
+.is-in .line > span,
+.line.is-in > span {
+  transform: none;
+}
+
+/* Hero entrance */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(32px);
+  }
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+/* In the components layer so Tailwind's animation-delay utilities can set the timing */
+@layer components {
+  .enter-rise {
+    animation: rise 1200ms var(--ease-out-soft) both;
+  }
+  .enter-fade {
+    animation: fade 900ms var(--ease-out-soft) both;
+  }
+}
+
+.portrait-code {
+  -webkit-mask-image: radial-gradient(circle var(--r, 0px) at var(--x, 50%) var(--y, 40%), #000 calc(100% - 1px), transparent 100%);
+  mask-image: radial-gradient(circle var(--r, 0px) at var(--x, 50%) var(--y, 40%), #000 calc(100% - 1.5px), transparent 100%);
+}
+
+/* Hero: each letter of the name rises out of its own mask */
+.chars {
+  display: inline-flex;
+  overflow: clip;
+  padding: 0.12em 0.03em 0.08em;
+  margin: -0.12em -0.03em -0.08em;
+}
+.chars > span {
+  display: inline-block;
+  animation: char-rise 1200ms var(--ease-out-soft) backwards;
+  animation-delay: calc(var(--base, 500ms) + var(--i) * 45ms);
+}
+@keyframes char-rise {
+  from {
+    transform: translateY(112%);
+  }
+}
+
+/* Editorial hero: the print opens from the bottom, lit from behind the head like a studio backdrop */
+.plate-in {
+  animation: plate-in 1100ms var(--ease-out-soft) 150ms backwards;
+}
+@keyframes plate-in {
+  from {
+    clip-path: inset(100% 0 0 0 round 24px);
+  }
+  to {
+    clip-path: inset(0 0 0 0 round 24px);
+  }
+}
+.plate-light {
+  background:
+    radial-gradient(ellipse 46% 36% at calc(50% + var(--px, 0) * 6%) calc(34% + var(--py, 0) * 4%), #3a3a35 0%, #262624 45%, rgba(24, 24, 23, 0) 100%),
+    radial-gradient(ellipse 90% 70% at 50% 40%, #1f1f1d 0%, rgba(24, 24, 23, 0) 100%);
+  opacity: calc(1 - var(--dim, 0));
+}
+
+/* Hero: the portrait emerges from the dark */
+.emerge {
+  animation: emerge 1300ms var(--ease-out-soft) 250ms backwards;
+}
+/* Brightness and blur only, never opacity: it reads the same, and the browser counts the portrait as shown from its first frame */
+@keyframes emerge {
+  from {
+    filter: brightness(0) blur(10px);
+    transform: translateY(56px) scale(1.04);
+  }
+}
+
+.enter-drop {
+  animation: drop 1000ms var(--ease-out-soft) 900ms backwards;
+}
+@keyframes drop {
+  from {
+    opacity: 0;
+    transform: translateY(-14px);
+  }
+}
+
+/* While the loading screen is up, the hero waits on its first frame and the page does not scroll */
+.is-loading,
+.is-loading body {
+  overflow: hidden;
+}
+.is-loading .chars > span,
+.is-loading .chars,
+.is-loading .plate-in,
+.is-loading .emerge,
+.is-loading .enter-drop,
+.is-loading .enter-rise,
+.is-loading .enter-fade,
+.is-loading .nav-item,
+.is-loading .nav-ch > span {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chars > span,
+  .chars,
+  .plate-in,
+  .emerge,
+  .enter-drop {
+    animation: none !important;
+  }
+  [data-reveal],
+  [data-ct],
+  .line > span,
+  .plate,
+  .plate img {
+    opacity: 1 !important;
+    transform: none !important;
+    clip-path: none !important;
+    transition: none !important;
+  }
+  .enter-rise,
+  .enter-fade {
+    animation: none;
+  }
+}
+
+/* Links draw their underline from the left on hover */
+.link,
+.link-light {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-size: 0% 1.5px;
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  padding-bottom: 2px;
+  transition: background-size 500ms var(--ease-out-soft);
+}
+.link:hover,
+.link-light:hover,
+.link:focus-visible,
+.link-light:focus-visible {
+  background-size: 100% 1.5px;
+}
+
+/* Display serif: held at a large optical size so it stays crisp and high-contrast */
+.font-display {
+  font-optical-sizing: none;
+  font-variation-settings: 'opsz' 72;
+}
+
+/* The statement lights up word by word as it scrolls through the screen */
+/* Each word rises out of a soft blur as it lights, and settles from a slight tilt */
+.lit-word {
+  display: inline-block;
+  opacity: calc(0.12 + var(--lit, 0) * 0.88);
+  transform: translate3d(0, calc((1 - var(--lit, 0)) * 0.32em), 0) rotate(calc((1 - var(--lit, 0)) * 2.5deg));
+  transform-origin: left bottom;
+  filter: blur(calc((1 - var(--lit, 0)) * 5px));
+  transition:
+    opacity 360ms linear,
+    transform 900ms var(--ease-out-soft),
+    filter 600ms var(--ease-out-soft);
+  will-change: transform, opacity, filter;
+}
+@media (prefers-reduced-motion: reduce) {
+  .lit-word {
+    transform: none;
+    filter: none;
+    transition: none;
+  }
+}
+
+
+
+/* Systems: a hand of playing cards */
+.deck {
+  --w: min(360px, calc(100vw - 40px));
+  --h: 500px;
+  --fan: 0.56;
+  --spread: min(12.6vw, 182px);
+  position: relative;
+  height: calc(var(--h) * var(--fan) + 120px);
+  perspective: 1600px;
+  transition: height 800ms var(--ease-out-soft);
+}
+.deck.has-open {
+  height: calc(var(--h) + 40px);
+}
+.play {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--w);
+  height: var(--h);
+  margin: calc(var(--h) / -2) 0 0 calc(var(--w) / -2);
+  transform-style: preserve-3d;
+  transition:
+    transform 1100ms var(--spring),
+    opacity 500ms var(--ease-out-soft);
+  transition-delay: calc(var(--wave, 0) * 55ms);
+  /* Fanned on an arc, like a hand of cards */
+  --x: calc(var(--off) * var(--spread));
+  --y: calc(var(--abs) * var(--abs) * 7px - 10px);
+  --r: calc(var(--off) * 5deg);
+}
+/* Phones: the hand is dealt into two columns */
+@media (max-width: 639px) {
+  .deck {
+    --h: 470px;
+    --fan: 0.44;
+    height: calc(var(--h) * var(--fan) * 3 + 60px);
+  }
+  .deck.has-open {
+    height: calc(var(--h) * var(--fan) * 3 + 60px);
+  }
+  .play {
+    --x: calc(var(--col) * (var(--w) * var(--fan) + 12px));
+    --y: calc(var(--row) * (var(--h) * var(--fan) + 14px));
+    --r: calc(var(--tilt) * 1.5deg);
+  }
+}
+.play-inner {
+  position: relative;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 900ms var(--ease-out-soft);
+  transition-delay: 80ms;
+}
+.play-face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 24px;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  isolation: isolate;
+  /* Dark card stock with smoke drifting through it */
+  --suit: #ece6da;
+  --gold: #c2a36d;
+  --color-ink: #ece6da;
+  --color-ink-2: #b4ad9f;
+  --color-ink-3: #847d70;
+  --color-paper-3: rgb(236 230 218 / 0.08);
+  color: var(--color-ink);
+  background:
+    radial-gradient(120% 70% at 15% 0%, rgb(236 230 218 / 0.09), transparent 60%),
+    radial-gradient(90% 60% at 100% 100%, rgb(0 0 0 / 0.55), transparent 70%),
+    linear-gradient(165deg, #22211f, #121211 70%);
+  box-shadow:
+    inset 0 0 0 1px rgb(236 230 218 / 0.12),
+    inset 0 1px 0 rgb(236 230 218 / 0.14),
+    0 30px 60px -18px rgb(0 0 0 / 0.85);
+}
+.is-red .play-face {
+  --suit: #e0646b;
+}
+/* Smoke and grain, each card's smoke a little different */
+.play-face::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='500'%3E%3Cfilter id='s'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.0045 0.016' numOctaves='5' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 0.93 0 0 0 0 0.91 0 0 0 0 0.88 0 0 0 2.2 -1.05'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23s)'/%3E%3C/svg%3E"), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  background-size: 140% 140%, 160px 160px;
+  background-position: calc(var(--i, 0) * 23%) calc(var(--i, 0) * 17%), 0 0;
+  opacity: 0.32;
+  mix-blend-mode: screen;
+  transition: opacity 600ms, background-position 2400ms var(--ease-out-soft);
+}
+.play-back::after {
+  opacity: 0.18;
+}
+.play-front:hover::after {
+  opacity: 0.5;
+  background-position: calc(var(--i, 0) * 23% + 8%) calc(var(--i, 0) * 17% - 6%), 0 0;
+}
+.play-front {
+  padding: 0;
+  cursor: pointer;
+  transition: box-shadow 400ms;
+}
+.play-front:hover {
+  box-shadow:
+    inset 0 0 0 1px rgb(194 163 109 / 0.45),
+    inset 0 1px 0 rgb(236 230 218 / 0.18),
+    0 44px 80px -20px rgb(0 0 0 / 0.9);
+}
+.play-front:focus-visible {
+  outline: 3px solid var(--color-ink);
+  outline-offset: 6px;
+}
+
+/* The printed back: guilloche in gold foil */
+.play-pattern {
+  width: 100%;
+  height: 100%;
+}
+.pat-field path {
+  fill: none;
+  stroke-width: 0.45;
+  opacity: 0.42;
+}
+.pat-frame {
+  fill: none;
+  stroke-width: 1.6;
+}
+.pat-thin {
+  stroke-width: 0.7;
+  opacity: 0.7;
+}
+.pat-corner {
+  opacity: 0.9;
+}
+.pat-medal {
+  fill: #121110;
+  stroke-width: 1.4;
+}
+.pat-rosette path {
+  fill: none;
+  stroke-width: 0.6;
+  opacity: 0.85;
+}
+.pat-core {
+  fill: #121110;
+  stroke-width: 1;
+}
+.pat-num {
+  font-family: var(--font-display);
+  font-size: 30px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+.pat-rosette {
+  transform-origin: 180px 250px;
+  transition: transform 1600ms var(--ease-out-soft);
+}
+.play-front:hover .pat-rosette {
+  transform: rotate(30deg);
+}
+
+/* Light moving across the foil, following the pointer */
+.play-front::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at var(--mx, 50%) var(--my, 30%), rgb(255 240 205 / 0.28), transparent 42%),
+    linear-gradient(115deg, transparent 30%, rgb(255 236 190 / 0.1) calc(var(--mx, 50%) - 5%), transparent calc(var(--mx, 50%) + 18%));
+  mix-blend-mode: soft-light;
+  opacity: 0;
+  transition: opacity 400ms;
+}
+.play-front:hover::before {
+  opacity: 1;
+}
+
+/* Gilded edge */
+.play-face {
+  box-shadow:
+    inset 0 0 0 1px rgb(214 184 128 / 0.42),
+    inset 0 0 0 2px rgb(0 0 0 / 0.5),
+    inset 0 1px 0 2px rgb(236 230 218 / 0.06),
+    0 1px 1px rgb(0 0 0 / 0.6),
+    0 30px 60px -18px rgb(0 0 0 / 0.85);
+}
+.play-front:hover {
+  box-shadow:
+    inset 0 0 0 1px rgb(232 207 146 / 0.75),
+    inset 0 0 0 2px rgb(0 0 0 / 0.5),
+    0 1px 1px rgb(0 0 0 / 0.6),
+    0 48px 90px -22px rgb(0 0 0 / 0.95);
+}
+
+/* The face: black stock, a large serif index and one engraved suit, like a court card */
+.play-back {
+  transform: rotateY(180deg);
+  align-items: center;
+  justify-content: center;
+  background:
+    radial-gradient(70% 50% at 50% 50%, rgb(255 255 255 / 0.035), transparent 70%),
+    #070707;
+}
+.play-back::after {
+  opacity: 0.05;
+}
+.face-index {
+  position: absolute;
+  top: 24px;
+  left: 26px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-display);
+  font-optical-sizing: none;
+  font-variation-settings: 'opsz' 72;
+  font-size: 64px;
+  line-height: 0.86;
+  font-weight: 460;
+  letter-spacing: -0.02em;
+  color: var(--suit);
+}
+.face-index-end {
+  top: auto;
+  left: auto;
+  right: 26px;
+  bottom: 24px;
+  transform: rotate(180deg);
+}
+.face-pip {
+  width: 34px;
+  height: 34px;
+}
+.face-ornate {
+  width: 84%;
+  filter: drop-shadow(0 0 24px rgb(0 0 0 / 0.8));
+}
+.is-red .face-ornate {
+  filter: drop-shadow(0 0 28px rgb(200 40 50 / 0.18));
+}
+/* The engraving brightens as the card lands */
+.play.is-open .face-ornate {
+  animation: face-glint 1600ms 700ms var(--ease-out-soft) both;
+}
+@keyframes face-glint {
+  from {
+    opacity: 0.4;
+    transform: scale(0.92);
+  }
+}
+
+/* Details laid beside the open card */
+.deck {
+  --openx: 0px;
+}
+.deck-info {
+  position: absolute;
+  z-index: 15;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(16px);
+  transition:
+    opacity 500ms var(--ease-out-soft),
+    transform 700ms var(--ease-out-soft);
+}
+.deck-info.is-shown {
+  opacity: 1;
+  pointer-events: auto;
+  transform: none;
+  transition-delay: 650ms;
+}
+.info-mark {
+  color: #ece6da;
+}
+.deck-info.is-red .info-mark {
+  color: #e0646b;
+}
+@media (min-width: 900px) {
+  .deck {
+    --openx: -230px;
+  }
+  .deck-info {
+    top: 50%;
+    left: calc(50% + 0px);
+    width: min(440px, calc(50% - 40px));
+    margin-top: -190px;
+  }
+  .deck-info.is-shown {
+    transform: none;
+  }
+}
+@media (max-width: 899px) {
+  .deck.has-open {
+    height: calc(var(--h) * 0.62 + 640px);
+  }
+  .play.is-open {
+    transform: translateY(calc(var(--h) * 0.31 - 50%)) scale(0.62) !important;
+    top: 0;
+    margin-top: 0;
+  }
+  .deck-info {
+    left: 0;
+    right: 0;
+    top: calc(var(--h) * 0.62 + 24px);
+  }
+}
+/* ---- Card motion: one soft spring for everything that travels ---- */
+:root {
+  --spring: linear(0, 0.006, 0.025 2.8%, 0.101 6.1%, 0.539 18.9%, 0.721 25.3%, 0.849 31.5%, 0.937 38.1%, 0.968 41.8%, 0.991 45.7%, 1.006 50.1%, 1.015 55%, 1.017 63.9%, 1.001 85.9%, 1);
+}
+/* In the hand. Neighbours lean away from the card under the pointer */
+.play.is-fanned {
+  transform: translate(calc(var(--x) + var(--push, 0) * 22px), var(--y)) rotate(calc(var(--r) + var(--push, 0) * 1.5deg)) scale(var(--fan));
+}
+@media (hover: hover) {
+  .play.is-fanned:hover,
+  .play.is-fanned:focus-within {
+    transform: translate(var(--x), calc(var(--y) - 34px)) rotate(calc(var(--r) * 0.5)) scale(calc(var(--fan) * 1.06));
+  }
+}
+.play.is-fanned:hover,
+.play.is-fanned:focus-within {
+  z-index: 10;
+}
+.deck.is-peeking .play.is-fanned {
+  transition-duration: 700ms, 500ms;
+  transition-delay: 0ms;
+}
+.play.is-fanned .play-inner,
+.play.is-stacked .play-inner {
+  transform: rotateY(var(--tx, 0deg)) rotateX(var(--ty, 0deg));
+  transition: transform 500ms var(--ease-out-soft);
+  transition-delay: 0ms;
+}
+
+/* Before the deal: hidden just below, ready to rise into the fan in a wave */
+.play.is-stacked {
+  transform: translate(var(--x), calc(var(--y) + 90px)) rotate(calc(var(--r) * 0.4)) scale(calc(var(--fan) * 0.94));
+  opacity: 0;
+}
+
+/* Picked: glides to its place and turns over */
+.play.is-open {
+  z-index: 20;
+  transform: translateX(var(--openx));
+  transition-delay: 0ms;
+}
+.play.is-open .play-inner {
+  transform: rotateY(180deg);
+}
+
+/* The rest sink and fade, rippling out from the one picked */
+.play.is-gone {
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(var(--x), calc(var(--y) + 70px)) rotate(var(--r)) scale(calc(var(--fan) * 0.9));
+  transition-duration: 650ms, 400ms;
+  transition-timing-function: var(--ease-out-soft);
+}
+
+/* The details come in line by line, out of a soft blur */
+.deck-info > * {
+  opacity: 0;
+  filter: blur(8px);
+  transform: translateY(14px);
+  transition:
+    opacity 500ms var(--ease-out-soft),
+    filter 600ms var(--ease-out-soft),
+    transform 800ms var(--spring);
+}
+.deck-info.is-shown > * {
+  opacity: 1;
+  filter: none;
+  transform: none;
+}
+.deck-info.is-shown > :nth-child(1) { transition-delay: 520ms; }
+.deck-info.is-shown > :nth-child(2) { transition-delay: 580ms; }
+.deck-info.is-shown > :nth-child(3) { transition-delay: 640ms; }
+.deck-info.is-shown > :nth-child(4) { transition-delay: 700ms; }
+.deck-info.is-shown > :nth-child(5) { transition-delay: 740ms; }
+.deck-info.is-shown > :nth-child(6) { transition-delay: 780ms; }
+.deck-info,
+.deck-info.is-shown {
+  transform: none;
+  transition: opacity 300ms;
+  transition-delay: 0ms;
+}
+
+/* The caption swaps with a short blur */
+.peek-swap {
+  animation: peek-swap 420ms var(--ease-out-soft) both;
+}
+@keyframes peek-swap {
+  from {
+    opacity: 0;
+    filter: blur(6px);
+    transform: translateY(6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .play,
+  .play-inner,
+  .deck-info > * {
+    transition-duration: 1ms !important;
+    transition-delay: 0ms !important;
+    filter: none !important;
+  }
+  .peek-swap {
+    animation: none;
+  }
+}
+
+/* Wide screens: the details sit centred against the open card */
+@media (min-width: 900px) {
+  .deck-info,
+  .deck-info.is-shown {
+    top: 50%;
+    margin-top: 0;
+    transform: translateY(-50%);
+  }
+  .deck.has-open {
+    height: calc(var(--h) + 80px);
+  }
+}
+
+/* Selected work, desktop: pinned while you scroll through the projects */
+.show-rail {
+  transform: scaleY(var(--p, 0));
+}
+.stage {
+  clip-path: inset(10% 0 0 0 round 28px);
+  transition: clip-path 1200ms var(--ease-out-soft);
+}
+.stage.is-in {
+  clip-path: inset(0 0 0 0 round 28px);
+}
+/* Each plate wipes up from the bottom over the one before */
+.show-plate {
+  clip-path: inset(calc((1 - var(--t, 0)) * 100%) 0 0 0 round 28px 28px 0 0);
+}
+.show-plate:first-child {
+  clip-path: none;
+}
+.show-shot {
+  transform: translate3d(0, calc((1 - var(--t, 1)) * 14%), 0) scale(calc(1.1 - var(--t, 1) * 0.1 - var(--under, 0) * 0.06));
+  transform-origin: 50% 50%;
+}
+.show-phone {
+  transform: translate3d(0, calc((1 - var(--t, 1)) * 18% - var(--under, 0) * 6%), 0);
+}
+.show-dim {
+  opacity: calc(var(--under, 0) * 0.5);
+}
+/* The story swaps in place */
+.show-story {
+  opacity: 0;
+  filter: blur(6px);
+  transform: translateY(16px);
+  visibility: hidden;
+  transition:
+    opacity 400ms var(--ease-out-soft),
+    filter 400ms var(--ease-out-soft),
+    transform 400ms var(--ease-out-soft),
+    visibility 0s 400ms;
+}
+.show-story.is-on {
+  opacity: 1;
+  filter: none;
+  transform: none;
+  visibility: visible;
+  transition:
+    opacity 700ms var(--ease-out-soft) 150ms,
+    filter 700ms var(--ease-out-soft) 150ms,
+    transform 700ms var(--ease-out-soft) 150ms,
+    visibility 0s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .stage,
+  .show-story,
+  .show-story.is-on {
+    transition: none;
+  }
+  .stage {
+    clip-path: none;
+  }
+}
+
+/* Earlier work: one card each, the site on a panel in its own colour */
+.early-card {
+  transition:
+    background-color 300ms var(--ease-out-soft),
+    box-shadow 300ms var(--ease-out-soft);
+}
+.early-shot {
+  transition: translate 600ms var(--ease-out-soft);
+}
+.early-btn {
+  transition: scale 200ms var(--ease-out-soft);
+}
+.early-btn:active {
+  scale: 0.96;
+}
+@media (hover: hover) and (pointer: fine) {
+  .early-card:hover {
+    background-color: var(--color-paper-3);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12);
+  }
+  .early-card:hover .early-shot {
+    translate: 0 -4px;
+  }
+}
+.early-panel:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 4px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .early-card,
+  .early-shot {
+    transition: none;
+  }
+}
+
+
+/* ---- About ---- */
+/* Headline words rise out of their own masks */
+.ab-w {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  padding-bottom: 0.1em;
+  margin-bottom: -0.1em;
+}
+.ab-w > span {
+  display: inline-block;
+  transform: translateY(108%);
+  transition: transform 1000ms var(--ease-out-soft);
+  transition-delay: calc(var(--i, 0) * 32ms + 120ms);
+}
+.ab-words.is-in .ab-w > span {
+  transform: none;
+}
+
+/* Cards: a spotlight under the pointer and a lit edge near it */
+.about-card {
+  position: relative;
+  isolation: isolate;
+  transition: background-color 300ms var(--ease-out-soft);
+}
+.about-card::before,
+.about-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 400ms var(--ease-out-soft);
+}
+.about-card::before {
+  background: radial-gradient(480px circle at var(--mx, 50%) var(--my, 50%), rgb(255 255 255 / 0.05), transparent 62%);
+}
+.about-card::after {
+  z-index: 1;
+  padding: 1px;
+  background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), rgb(255 255 255 / 0.28), transparent 72%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+@media (hover: hover) {
+  .about-card:hover::before,
+  .about-card:hover::after {
+    opacity: 1;
+  }
+}
+
+/* Points follow their card in, one after another */
+.ab-pt {
+  opacity: 0;
+  translate: 0 10px;
+  transition: opacity 700ms var(--ease-out-soft), translate 800ms var(--ease-out-soft);
+  transition-delay: calc(var(--j, 0) * 90ms + 300ms);
+}
+.about-card.is-in .ab-pt {
+  opacity: 1;
+  translate: 0 0;
+}
+
+/* Tool chips cascade in, and invert under the pointer */
+.ab-chip {
+  opacity: 0;
+  translate: 0 8px;
+  filter: blur(4px);
+  transition: opacity 500ms var(--ease-out-soft), translate 700ms var(--ease-out-soft), filter 500ms var(--ease-out-soft), background-color 180ms, color 180ms;
+  transition-delay: calc(var(--k, 0) * 40ms + 200ms), calc(var(--k, 0) * 40ms + 200ms), calc(var(--k, 0) * 40ms + 200ms), 0s, 0s;
+}
+.is-in .ab-chip {
+  opacity: 1;
+  translate: 0 0;
+  filter: none;
+}
+/* Tool chips: the logo sits quiet in grey, and takes its own colour and a move of its own on hover */
+.tool {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  overflow: hidden;
+  height: 36px;
+  padding: 0 14px 0 10px;
+  border-radius: 10px;
+  background-color: var(--color-paper);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.06);
+  font-size: 14px;
+  line-height: 1;
+  color: var(--color-ink-2);
+  transition-property: opacity, translate, filter, background-color, box-shadow, color;
+  transition-duration: 500ms, 700ms, 500ms, 260ms, 260ms, 260ms;
+  transition-timing-function: var(--ease-out-soft);
+  transition-delay: calc(var(--k, 0) * 40ms + 200ms), calc(var(--k, 0) * 40ms + 200ms), calc(var(--k, 0) * 40ms + 200ms), 0s, 0s, 0s;
+}
+/* A sheen that crosses the chip once */
+.tool-icon {
+  position: relative;
+  display: block;
+  width: 16px;
+  height: 16px;
+  flex: none;
+  color: var(--color-ink-3);
+  transition: color 260ms var(--ease-out-soft), transform 520ms var(--ease-out-soft);
+}
+@media (hover: hover) {
+  .tool:hover {
+    color: var(--color-ink);
+    background-color: color-mix(in oklab, var(--brand) 12%, var(--color-paper));
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--brand) 45%, transparent);
+  }
+  .tool:hover .tool-icon {
+    color: var(--brand);
+  }
+  .tool[data-motion='pop']:hover .tool-icon { transform: scale(1.2) rotate(-10deg); }
+  .tool[data-motion='spin']:hover .tool-icon { animation: tool-spin 900ms var(--ease-out-soft); transform: scale(1.15); }
+  .tool[data-motion='spin-once']:hover .tool-icon { transform: rotate(180deg); }
+  .tool[data-motion='turn']:hover .tool-icon { transform: rotate(-35deg) scale(1.1); }
+  .tool[data-motion='zap']:hover .tool-icon { animation: tool-zap 520ms var(--ease-out-soft); }
+  .tool[data-motion='wave']:hover .tool-icon { animation: tool-wave 900ms ease-in-out; }
+  .tool[data-motion='fly']:hover .tool-icon { animation: tool-fly 700ms var(--ease-out-soft); }
+  .tool[data-motion='breathe']:hover .tool-icon { animation: tool-breathe 900ms ease-in-out; }
+}
+@keyframes tool-spin { to { rotate: 360deg; } }
+@keyframes tool-zap {
+  0% { transform: none; }
+  30% { transform: translateY(-3px) scale(1.25) rotate(-8deg); }
+  60% { transform: translateY(1px) scale(0.95); }
+  100% { transform: scale(1.1); }
+}
+@keyframes tool-wave {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-2px) rotate(-6deg); }
+  75% { transform: translateX(2px) rotate(6deg); }
+}
+@keyframes tool-fly {
+  0% { transform: none; }
+  45% { transform: translate(6px, -6px) scale(0.6); opacity: 0; }
+  46% { transform: translate(-6px, 6px) scale(0.6); opacity: 0; }
+  100% { transform: none; opacity: 1; }
+}
+@keyframes tool-breathe {
+  0%, 100% { transform: scaleX(1); }
+  50% { transform: scaleX(1.3); }
+}
+
+/* The current role: a dot with a slow ring, because it is live */
+.now-dot {
+  position: relative;
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: var(--color-ink);
+}
+.now-dot::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--color-ink);
+  animation: now-ring 2400ms var(--ease-out-soft) infinite;
+}
+@keyframes now-ring {
+  from { transform: scale(1); opacity: 0.5; }
+  to { transform: scale(3.2); opacity: 0; }
+}
+
+/* The portrait: six blinds lift off it in turn while the print develops, then it drifts against the cursor */
+.ab-photo-img {
+  transform: translate3d(var(--px, 0px), var(--py, 0px), 0);
+  transition: transform 900ms var(--ease-out-soft);
+}
+.ab-photo img {
+  transform: scale(1.2);
+  filter: blur(8px) brightness(1.6) contrast(0.7);
+  transition:
+    transform 1200ms var(--ease-out-soft),
+    filter 900ms var(--ease-out-soft) 150ms;
+}
+.ab-photo.is-in img {
+  transform: scale(1.06);
+  filter: blur(0) brightness(1) contrast(1);
+}
+@media (hover: hover) {
+  .ab-photo.is-in:hover img {
+    transform: scale(1.1);
+    transition: transform 1400ms var(--ease-out-soft), filter 0ms;
+  }
+}
+.ab-blinds {
+  position: absolute;
+  inset: -1px;
+  display: flex;
+  pointer-events: none;
+}
+.ab-blinds > span {
+  flex: 1;
+  margin-right: -1px;
+  background: var(--color-paper);
+  transform-origin: top;
+  transition: transform 650ms var(--ease-out-soft) calc(var(--i) * 50ms);
+}
+.ab-photo.is-in .ab-blinds > span {
+  transform: scaleY(0);
+}
+
+/* Contact: the email rises in letter by letter, rolls on hover, and its rule draws across */
+.ct-ch {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  padding-bottom: 0.12em;
+  margin-bottom: -0.12em;
+}
+.ct-ch > span {
+  display: inline-block;
+  text-shadow: 0 1.25em 0 currentColor;
+  translate: 0 110%;
+  transition:
+    transform 700ms var(--ease-out-soft) calc(var(--i) * 16ms),
+    translate 1100ms var(--ease-out-soft) calc(200ms + var(--i) * 32ms);
+}
+.is-in .ct-ch > span {
+  translate: 0 0;
+}
+/* The domain sits back a step until the address is hovered */
+.ct-dom {
+  color: var(--color-ink-3);
+  transition: color 500ms var(--ease-out-soft);
+}
+:where(html:not(.touch)) .ct-mail:hover .ct-dom,
+.ct-mail.is-tap .ct-dom,
+.ct-mail:focus-visible .ct-dom {
+  color: var(--color-ink);
+}
+/* A round arrow waits at the end of the address and swings in on hover */
+.ct-go {
+  scale: 0.6;
+  opacity: 0;
+  rotate: -45deg;
+  transition:
+    scale 600ms var(--ease-out-soft),
+    rotate 600ms var(--ease-out-soft),
+    opacity 300ms var(--ease-out-soft);
+}
+:where(html:not(.touch)) .ct-mail:hover .ct-go,
+.ct-mail.is-tap .ct-go,
+.ct-mail:focus-visible .ct-go {
+  scale: 1;
+  opacity: 1;
+  rotate: 0deg;
+}
+.ct-line {
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 900ms var(--ease-out-soft);
+}
+.is-in .ct-line {
+  transform: scaleX(0.12);
+  transition-delay: 1100ms;
+}
+@media (hover: hover) {
+  .ct-mail:hover .ct-ch > span {
+    transform: translateY(-1.25em);
+  }
+}
+.ct-mail.is-tap .ct-ch > span {
+  transform: translateY(-1.25em);
+}
+:where(html:not(.touch)) .is-in .ct-mail:hover .ct-line,
+.is-in .ct-mail.is-tap .ct-line,
+.is-in .ct-mail:focus-visible .ct-line {
+  transform: scaleX(1);
+  transition-delay: 0ms;
+}
+
+/* The Copy button eases after the pointer, and its icon pops when it changes */
+.ct-copy {
+  transition:
+    translate 500ms var(--ease-out-soft),
+    transform 300ms var(--ease-out-soft),
+    background-color 300ms var(--ease-out-soft);
+}
+.ct-swap {
+  display: grid;
+  animation: ct-swap 450ms var(--ease-out-soft);
+}
+@keyframes ct-swap {
+  from { scale: 0.4; rotate: -45deg; opacity: 0; }
+}
+
+/* Link cards: the logo and arrow settle in after the card rises */
+.ct-logo {
+  scale: 0.5;
+  opacity: 0;
+}
+.ct-arrow {
+  rotate: -90deg;
+  opacity: 0;
+}
+.is-in .ct-logo {
+  scale: 1;
+  opacity: 1;
+}
+.is-in .ct-arrow {
+  rotate: 0deg;
+  opacity: 1;
+}
+.ct-logo,
+.ct-arrow {
+  transition-property: color, background-color, box-shadow, scale, rotate, opacity !important;
+  transition-duration: 450ms, 450ms, 450ms, 800ms, 800ms, 600ms !important;
+  transition-timing-function: var(--ease-out-soft), var(--ease-out-soft), var(--ease-out-soft), var(--ease-out-soft), var(--ease-out-soft), var(--ease-out-soft) !important;
+}
+li.is-in .ct-logo,
+li.is-in .ct-arrow {
+  transition-delay: 60ms, 60ms, 60ms, calc(var(--d) * 80ms + 350ms), calc(var(--d) * 80ms + 450ms), calc(var(--d) * 80ms + 350ms) !important;
+}
+
+/* Contact links: on hover the brand colour floods the card from where the pointer came in */
+.ct-link {
+  color: var(--color-ink);
+  transition: color 450ms var(--ease-out-soft) 60ms, box-shadow 450ms var(--ease-out-soft);
+}
+.ct-fill {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--brand);
+  clip-path: circle(0% at var(--mx, 50%) var(--my, 50%));
+  transition: clip-path 700ms var(--ease-out-soft);
+}
+.ct-label,
+.ct-logo,
+.ct-arrow {
+  transition:
+    color 450ms var(--ease-out-soft) 60ms,
+    background-color 450ms var(--ease-out-soft) 60ms,
+    box-shadow 450ms var(--ease-out-soft) 60ms;
+}
+.ct-logo {
+  color: var(--color-ink-2);
+}
+.ct-logo svg {
+  transition: transform 600ms var(--ease-out-soft);
+}
+:where(html:not(.touch)) .ct-link:hover,
+.ct-link.is-tap,
+.ct-link:focus-visible {
+  color: var(--on);
+  box-shadow: inset 0 0 0 1px var(--brand);
+}
+:where(html:not(.touch)) .ct-link:hover .ct-fill,
+.ct-link.is-tap .ct-fill,
+.ct-link:focus-visible .ct-fill {
+  clip-path: circle(150% at var(--mx, 50%) var(--my, 50%));
+}
+:where(html:not(.touch)) .ct-link:hover .ct-label,
+.ct-link.is-tap .ct-label,
+.ct-link:focus-visible .ct-label {
+  color: color-mix(in srgb, var(--on) 72%, transparent);
+}
+:where(html:not(.touch)) .ct-link:hover .ct-logo,
+.ct-link.is-tap .ct-logo,
+.ct-link:focus-visible .ct-logo {
+  color: var(--on);
+  background-color: color-mix(in srgb, var(--on) 14%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--on) 22%, transparent);
+}
+:where(html:not(.touch)) .ct-link:hover .ct-logo svg,
+.ct-link.is-tap .ct-logo svg {
+  transform: scale(1.12) rotate(-8deg);
+}
+:where(html:not(.touch)) .ct-link:hover .ct-arrow,
+.ct-link.is-tap .ct-arrow,
+.ct-link:focus-visible .ct-arrow {
+  color: var(--brand);
+  background-color: var(--on);
+  box-shadow: none;
+}
+/* The pointer light would wash out the colour, so it steps aside */
+:where(html:not(.touch)) .ct-link:hover::before,
+.ct-link.is-tap::before,
+:where(html:not(.touch)) .ct-link:hover::after,
+.ct-link.is-tap::after {
+  opacity: 0;
+}
+
+/* Footer: the name lifts letter by letter, and the back-to-top ring draws as the footer opens */
+.ft-name > span > span {
+  display: inline-block;
+  transition: transform 500ms var(--ease-out-soft) calc(var(--i) * 22ms), color 300ms var(--ease-out-soft);
+}
+@media (hover: hover) {
+  .ft-name:hover > span > span {
+    transform: translateY(-0.18em);
+    color: var(--color-ink);
+  }
+}
+.ft-name.is-tap > span > span {
+  transform: translateY(-0.18em);
+  color: var(--color-ink);
+}
+.ft-ring {
+  stroke-dasharray: 169.65;
+  stroke-dashoffset: calc(169.65px * (1 - var(--fp, 1)));
+}
+.ft-fill {
+  scale: 0;
+  transition: scale 500ms var(--ease-out-soft);
+}
+.ft-arrow {
+  transition: color 300ms var(--ease-out-soft);
+}
+.ft-arrow > svg {
+  transition: translate 500ms var(--ease-out-soft);
+}
+:where(html:not(.touch)) .ft-top:hover .ft-fill,
+.ft-top.is-tap .ft-fill,
+.ft-top:focus-visible .ft-fill {
+  scale: 1;
+}
+:where(html:not(.touch)) .ft-top:hover .ft-arrow,
+.ft-top.is-tap .ft-arrow,
+.ft-top:focus-visible .ft-arrow {
+  color: var(--color-night);
+}
+:where(html:not(.touch)) .ft-top:hover .ft-arrow > svg,
+.ft-top.is-tap .ft-arrow > svg,
+.ft-top:focus-visible .ft-arrow > svg {
+  translate: 0 -100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ft-name > span > span, .ft-arrow > svg, .ft-fill { transition: none; }
+  .ct-logo svg { transition: none; transform: none !important; }
+  .ct-fill { transition: none; }
+  .ct-ch > span { transition: none; transform: none !important; translate: none; }
+  .ct-line { transform: scaleX(0.12); transition: none; }
+  .ct-go { transition: opacity 200ms; scale: 1; rotate: 0deg; }
+  .ct-logo, .ct-arrow { scale: 1; rotate: 0deg; opacity: 1; }
+  .ct-swap { animation: none; }
+  .ab-blinds { display: none; }
+  .ab-photo img,
+  .ab-photo.is-in img { transform: none; filter: none; transition: none; }
+  .ab-w > span,
+  .ab-pt,
+  .ab-chip {
+    transform: none;
+    translate: none;
+    opacity: 1;
+    filter: none;
+    transition: none;
+  }
+  .now-dot::after { animation: none; }
+  .tool-icon { transition: color 200ms; animation: none !important; transform: none !important; }
+  .about-card { transition: none; }
+}
+
+/* ---- Touch screens: no hover, so the moments play as they scroll in, and a tap gives the hover state for a beat ---- */
+@keyframes tap-press {
+  30% { scale: 0.97; }
+}
+@keyframes tool-hello {
+  from { opacity: 0; transform: scale(0.3) rotate(-30deg); }
+  60% { opacity: 1; transform: scale(1.25) rotate(6deg); }
+}
+@keyframes ct-roll {
+  to { transform: translateY(-1.25em); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html.touch :is(.ct-link, .early-card, .tool, .ct-copy, .plate, .ft-top).is-tap {
+    animation: tap-press 420ms var(--ease-out-soft);
+  }
+
+  /* Tools: each logo takes its own colour with a small hello, one chip after another */
+  html.touch .tool-icon svg {
+    transform-origin: center;
+  }
+  html.touch .is-in .tool .tool-icon {
+    color: var(--brand);
+    transition: color 500ms var(--ease-out-soft) calc(var(--k, 0) * 70ms + 450ms), transform 520ms var(--ease-out-soft);
+  }
+  html.touch .is-in .tool .tool-icon svg {
+    animation: tool-hello 800ms var(--ease-out-soft) calc(var(--k, 0) * 70ms + 450ms) backwards;
+  }
+  html.touch .tool.is-tap {
+    color: var(--color-ink);
+    background-color: color-mix(in oklab, var(--brand) 12%, var(--color-paper));
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--brand) 45%, transparent);
+  }
+  html.touch .tool[data-motion='pop'].is-tap .tool-icon { transform: scale(1.25) rotate(-10deg); }
+  html.touch .tool[data-motion='spin'].is-tap .tool-icon { animation: tool-spin 900ms var(--ease-out-soft); }
+  html.touch .tool[data-motion='spin-once'].is-tap .tool-icon { transform: rotate(180deg); }
+  html.touch .tool[data-motion='turn'].is-tap .tool-icon { transform: rotate(-35deg) scale(1.1); }
+  html.touch .tool[data-motion='zap'].is-tap .tool-icon { animation: tool-zap 520ms var(--ease-out-soft); }
+  html.touch .tool[data-motion='wave'].is-tap .tool-icon { animation: tool-wave 900ms ease-in-out; }
+  html.touch .tool[data-motion='fly'].is-tap .tool-icon { animation: tool-fly 700ms var(--ease-out-soft); }
+  html.touch .tool[data-motion='breathe'].is-tap .tool-icon { animation: tool-breathe 900ms ease-in-out; }
+
+  /* The portrait drifts inside its frame as the page scrolls, set from the scroll loop */
+  html.touch .ab-photo-img {
+    transition: none;
+  }
+  html.touch .ab-photo.is-in img {
+    transform: scale(1.14);
+  }
+
+  /* The email: once it has risen, the letters roll over once, the arrow swings in and the rule draws across */
+  html.touch .is-in .ct-mail .ct-ch > span {
+    animation: ct-roll 700ms var(--ease-out-soft) calc(1500ms + var(--i) * 22ms) forwards;
+  }
+  html.touch .is-in .ct-mail .ct-dom {
+    color: var(--color-ink);
+    transition-delay: 1700ms;
+  }
+  html.touch .is-in .ct-mail .ct-go {
+    scale: 1;
+    opacity: 1;
+    rotate: 0deg;
+    transition-delay: 2000ms;
+  }
+  html.touch .is-in .ct-mail .ct-line {
+    transform: scaleX(1);
+    transition: transform 1400ms var(--ease-out-soft) 1900ms;
+  }
+
+  /* Link cards: the logo tile takes its brand colour once the card is in */
+  html.touch li.is-in .ct-link:not(.is-tap) .ct-logo {
+    color: var(--brand);
+  }
+}
+
+/* Header: clear over the top of the hero, then a dark frosted band with a soft lower edge once the page moves */
+.site-header::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 -24px;
+  background: linear-gradient(to bottom, rgb(15 15 14 / 0.94) 0%, rgb(15 15 14 / 0.86) 62%, rgb(15 15 14 / 0) 100%);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  -webkit-mask-image: linear-gradient(to bottom, #000 62%, transparent);
+  mask-image: linear-gradient(to bottom, #000 62%, transparent);
+  opacity: 0;
+  transition: opacity 400ms var(--ease-out-soft);
+}
+.site-header[data-scrolled]::before {
+  opacity: 1;
+}
+
+/* Nav: a quiet surface slides to the section on screen; the Contact button rolls its arrow on hover */
+.nav-mark {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  height: 36px;
+  margin-top: -18px;
+  border-radius: 8px;
+  background: rgb(255 255 255 / 0.07);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.06);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    transform 500ms var(--ease-out-soft),
+    width 500ms var(--ease-out-soft),
+    opacity 300ms var(--ease-out-soft);
+}
+.nav-link {
+  color: var(--color-ink-2);
+  transition: color 250ms var(--ease-out-soft);
+}
+.nav-link:hover,
+.nav-link[data-active] {
+  color: var(--color-ink);
+}
+.nav-link > span {
+  transition: color 250ms var(--ease-out-soft);
+}
+.nav-link[data-active] > span {
+  color: var(--color-ink-2);
+}
+.nav-cta {
+  transition: background-color 250ms var(--ease-out-soft), scale 200ms var(--ease-out-soft);
+}
+.nav-cta:active {
+  scale: 0.97;
+}
+.nav-cta-arrow > svg {
+  transition: translate 450ms var(--ease-out-soft);
+}
+@media (hover: hover) {
+  .nav-cta:hover {
+    background-color: #ffffff;
+  }
+  .nav-cta:hover .nav-cta-arrow > svg {
+    animation: nav-arrow 500ms var(--ease-out-soft);
+  }
+}
+@keyframes nav-arrow {
+  45% { translate: 120% -120%; }
+  46% { translate: -120% 120%; }
+  100% { translate: 0 0; }
+}
+/* The name rises in letter by letter after the loader, and lifts in a wave on hover or tap */
+.nav-name {
+  display: inline-flex;
+}
+.nav-ch {
+  display: inline-block;
+  overflow: hidden;
+  padding-bottom: 0.14em;
+  margin-bottom: -0.14em;
+}
+.nav-ch > span {
+  display: inline-block;
+  animation: nav-ch-in 900ms var(--ease-out-soft) calc(700ms + var(--i) * 30ms) backwards;
+  transition: transform 450ms var(--ease-out-soft) calc(var(--i) * 20ms);
+}
+@keyframes nav-ch-in {
+  from { transform: translateY(110%); }
+}
+@media (hover: hover) {
+  .nav-brand:hover .nav-ch > span { transform: translateY(-0.12em); }
+}
+.nav-brand.is-tap .nav-ch > span {
+  animation:
+    nav-ch-in 900ms var(--ease-out-soft) calc(700ms + var(--i) * 30ms) backwards,
+    nav-ch-wave 650ms var(--ease-out-soft) calc(var(--i) * 25ms);
+}
+@keyframes nav-ch-wave {
+  40% { transform: translateY(-0.22em); }
+}
+
+/* Links and the button drop in one after another, and again each time the bar comes back */
+.nav-item {
+  animation: nav-item-in 800ms var(--ease-out-soft) calc(900ms + var(--n, 0) * 80ms) backwards;
+  transition-property: opacity, translate, color, background-color, scale;
+  transition-duration: 300ms, 500ms, 250ms, 250ms, 200ms;
+  transition-timing-function: var(--ease-out-soft);
+  transition-delay: calc(var(--n, 0) * 50ms), calc(var(--n, 0) * 50ms), 0s, 0s, 0s;
+}
+@keyframes nav-item-in {
+  from { opacity: 0; translate: 0 -12px; }
+}
+[data-hidden] .nav-item {
+  opacity: 0;
+  translate: 0 -10px;
+  transition-delay: 0s;
+}
+[data-scrolled]:not([data-hidden]) .nav-time {
+  opacity: 1;
+  translate: 0 0;
+}
+/* Reaching the contact section, the button gives one nod */
+.nav-cta[data-active] {
+  animation:
+    nav-item-in 800ms var(--ease-out-soft) calc(900ms + var(--n, 0) * 80ms) backwards,
+    nav-nod 700ms var(--ease-out-soft);
+}
+@keyframes nav-nod {
+  30% { scale: 1.08; }
+  60% { scale: 0.98; }
+}
+.nav-cta.is-tap {
+  animation:
+    nav-item-in 800ms var(--ease-out-soft) calc(900ms + var(--n, 0) * 80ms) backwards,
+    tap-press 420ms var(--ease-out-soft);
+}
+@media (prefers-reduced-motion: reduce) {
+  .nav-mark { transition: opacity 200ms; }
+  .nav-cta-arrow > svg { animation: none !important; }
+  .nav-item, .nav-ch > span, .nav-cta[data-active] { animation: none !important; transition-duration: 0s; }
+}
+/* The hero already carries the time, so the nav shows it only once the page has moved */
+.nav-time {
+  opacity: 0;
+  translate: -6px 0;
+  transition: opacity 400ms var(--ease-out-soft), translate 500ms var(--ease-out-soft);
+}
+
+/* The page's own scrollbar steps aside for the progress rail */
+html {
+  scrollbar-width: none;
+}
+html::-webkit-scrollbar {
+  display: none;
+}
+
+/* Progress rail: a slim thumb sized to the screen, the distance read so far behind it,
+   and the sections notched on it like a table of contents that opens on hover */
+.rail {
+  position: fixed;
+  top: 104px;
+  right: 6px;
+  bottom: 28px;
+  z-index: 40;
+  width: 28px;
+  touch-action: none;
+  cursor: grab;
+}
+.rail:active {
+  cursor: grabbing;
+}
+.rail-track,
+.rail-fill,
+.rail-thumb {
+  position: absolute;
+  left: 50%;
+  border-radius: 4px;
+  translate: -50% 0;
+}
+.rail-track {
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: rgb(255 255 255 / 0.07);
+  transition: width 300ms var(--ease-out-soft);
+}
+.rail-fill {
+  top: 0;
+  height: 100%;
+  width: 2px;
+  background: rgb(237 235 230 / 0.28);
+  transform-origin: top;
+  transition: width 300ms var(--ease-out-soft);
+}
+.rail-thumb {
+  top: 0;
+  width: 3px;
+  background: var(--color-ink);
+  box-shadow: 0 0 0 3px rgb(7 7 7 / 0.5);
+  transition: width 300ms var(--ease-out-soft), background-color 300ms var(--ease-out-soft);
+}
+.rail:hover .rail-track,
+.rail:hover .rail-fill {
+  width: 4px;
+}
+.rail:hover .rail-thumb,
+.rail[data-drag] .rail-thumb {
+  width: 6px;
+}
+
+/* Section notches */
+.rail-mark {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 14px;
+  margin-top: -7px;
+  cursor: pointer;
+}
+.rail-mark::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 10px;
+  height: 1px;
+  translate: -50% -50%;
+  background: rgb(255 255 255 / 0.22);
+  transition: background-color 300ms var(--ease-out-soft), width 300ms var(--ease-out-soft);
+}
+.rail-mark[data-passed]::before {
+  background: rgb(237 235 230 / 0.6);
+}
+.rail-mark[data-current]::before {
+  width: 14px;
+  background: var(--color-ink);
+}
+
+/* Labels and the readout share one chip style */
+.rail-label,
+.rail-num {
+  position: absolute;
+  right: 30px;
+  top: 50%;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 24px;
+  padding: 0 8px;
+  border-radius: 6px;
+  background: rgb(24 24 23 / 0.92);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08), 0 8px 24px -8px rgb(0 0 0 / 0.6);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  translate: 8px -50%;
+  transition: opacity 250ms var(--ease-out-soft), translate 400ms var(--ease-out-soft), color 250ms var(--ease-out-soft);
+}
+.rail-label {
+  font-size: 12px;
+  color: var(--color-ink-2);
+  transition-delay: calc(var(--k, 0) * 40ms);
+}
+.rail-label > i {
+  font: 400 12px/1 var(--font-mono);
+  font-style: normal;
+  color: var(--color-ink-3);
+}
+.rail-mark[data-current] .rail-label {
+  color: var(--color-ink);
+}
+.rail:hover .rail-label {
+  opacity: 1;
+  translate: 0 -50%;
+}
+.rail-mark:hover .rail-label {
+  color: var(--color-ink);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.18), 0 8px 24px -8px rgb(0 0 0 / 0.6);
+}
+.rail-num {
+  top: 0;
+  color: var(--color-ink);
+  font: 500 12px/1 var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  translate: 8px -50%;
+}
+.rail[data-live]:not(:hover) .rail-num {
+  opacity: 1;
+  translate: 0 -50%;
+}
+
+/* Phones: a hairline thumb that shows while the page moves, and never catches a finger */
+@media (hover: none) {
+  .rail {
+    right: 2px;
+    top: 80px;
+    width: 12px;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 500ms var(--ease-out-soft);
+  }
+  .rail[data-live] {
+    opacity: 1;
+  }
+  .rail-mark {
+    display: none;
+  }
+  .rail-num {
+    right: 16px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rail-label, .rail-num, .rail-track, .rail-fill, .rail-thumb, .rail-mark::before { transition: none; }
+}
+
+/* The name, in warm white. Each letter arrives lit and settles as it rises, then brightens, and thickens, near the cursor */
+@property --heat {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+.name-first,
+.name-last {
+  --rest: var(--color-ink);
+  --hot: #ffffff;
+}
+.chars > span {
+  color: color-mix(in oklab, var(--hot) calc(var(--heat) * 100%), var(--rest));
+}
+@media (prefers-reduced-motion: no-preference) {
+  .chars > span {
+    animation:
+      char-rise 1200ms var(--ease-out-soft) backwards,
+      char-cool 1600ms var(--ease-out-soft) backwards;
+    animation-delay: calc(var(--base, 500ms) + var(--i) * 45ms), calc(var(--base, 500ms) + var(--i) * 45ms + 150ms);
+  }
+}
+@keyframes char-cool {
+  from { --heat: 1; }
+}
+
+/* The surname under the lens: the solid letter steps aside and the same letter shows written in code */
+.name-last .chars > span {
+  position: relative;
+  color: transparent;
+}
+.name-last .chars > span::before,
+.name-last .chars > span::after {
+  content: attr(data-c);
+  position: absolute;
+  /* Room around the letter, so the mask never trims its ascenders or overhangs */
+  inset: -0.3em -0.2em;
+  padding: 0.3em 0.2em;
+  pointer-events: none;
+}
+.name-last .chars > span::before {
+  color: color-mix(in oklab, var(--hot) calc(var(--heat) * 100%), var(--rest));
+  -webkit-mask-image: radial-gradient(circle var(--lr, 0px) at calc(var(--lx, -9999px) + 0.2em) calc(var(--ly, -9999px) + 0.3em), transparent calc(100% - 1px), #000 100%);
+  mask-image: radial-gradient(circle var(--lr, 0px) at calc(var(--lx, -9999px) + 0.2em) calc(var(--ly, -9999px) + 0.3em), transparent calc(100% - 1px), #000 100%);
+}
+.name-last .chars > span::after {
+  color: transparent;
+  background:
+    var(--code, none) calc(var(--flow, 0px) - var(--ox, 0px) + 0.2em) calc(0.3em - var(--oy, 0px)) / var(--tile, 400px 300px) repeat,
+    rgb(237 235 230 / 0.1);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-mask-image: radial-gradient(circle var(--lr, 0px) at calc(var(--lx, -9999px) + 0.2em) calc(var(--ly, -9999px) + 0.3em), #000 calc(100% - 1px), transparent 100%);
+  mask-image: radial-gradient(circle var(--lr, 0px) at calc(var(--lx, -9999px) + 0.2em) calc(var(--ly, -9999px) + 0.3em), #000 calc(100% - 1px), transparent 100%);
+}
+.name-lens {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: calc(var(--lr, 0px) * 2);
+  height: calc(var(--lr, 0px) * 2);
+  margin: calc(var(--lr, 0px) * -1) 0 0 calc(var(--lr, 0px) * -1);
+  border: 1px solid rgb(255 255 255 / 0.7);
+  border-radius: 9999px;
+  mix-blend-mode: difference;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 300ms var(--ease-out-soft);
+}
+
+/* ---- Loading screen ---- */
+.ld-blinds {
+  position: absolute;
+  inset: 0;
+  display: flex;
+}
+.ld-blinds > span {
+  flex: 1;
+  margin-right: -1px;
+  background: var(--color-night);
+  transform-origin: top;
+  transition: transform 900ms var(--ease-out-soft) calc(var(--i) * 70ms);
+}
+.is-lift .ld-blinds > span {
+  transform: scaleY(0);
+}
+.ld-ui {
+  transition: opacity 350ms var(--ease-out-soft);
+}
+.is-lift .ld-ui {
+  opacity: 0;
+}
+
+/* Corner labels fade in; the name rises out of a mask, and rises away when the count lands */
+.ld-in {
+  animation: fade 700ms var(--ease-out-soft) calc(200ms + var(--d, 0) * 90ms) backwards;
+}
+.ld-line {
+  overflow: hidden;
+  padding-bottom: 0.1em;
+  margin-bottom: -0.1em;
+}
+.ld-line > span {
+  display: inline-block;
+  animation: ld-rise 900ms var(--ease-out-soft) calc(150ms + var(--d, 0) * 90ms) backwards;
+  transition: translate 600ms var(--ease-out-soft) calc(var(--d, 0) * 50ms);
+}
+@keyframes ld-rise {
+  from { translate: 0 110%; }
+}
+.is-done .ld-line > span {
+  translate: 0 -110%;
+}
+
+/* The frame opens from its middle, flicks through the work, lands on the portrait, then drifts up and away */
+.ld-frame {
+  animation: ld-open 1000ms var(--ease-out-soft) 100ms backwards;
+  transition: translate 800ms var(--ease-out-soft), opacity 500ms var(--ease-out-soft), scale 800ms var(--ease-out-soft);
+}
+@keyframes ld-open {
+  from { clip-path: inset(50% 50% 50% 50% round 12px); }
+  to { clip-path: inset(0 0 0 0 round 12px); }
+}
+.ld-face {
+  opacity: 0;
+  scale: 1.12;
+  transition: opacity 250ms var(--ease-out-soft), scale 900ms var(--ease-out-soft);
+}
+.is-done .ld-face {
+  opacity: 1;
+  scale: 1;
+}
+.is-lift .ld-frame {
+  translate: -50% calc(-50% - 48px);
+  scale: 0.94;
+  opacity: 0;
+}
+
+/* The count: crisp numbers that never roll, travelling from left to right with the progress */
+.ld-count {
+  width: max-content;
+  overflow: hidden;
+  padding-bottom: 0.06em;
+  transform: translateX(calc((100vw - 40px - 100%) * var(--p, 0)));
+  transition: transform 300ms var(--ease-out-soft);
+}
+@media (min-width: 640px) {
+  .ld-count {
+    transform: translateX(calc((100vw - 64px - 100%) * var(--p, 0)));
+  }
+}
+.ld-count > span {
+  display: inline-block;
+  animation: ld-rise 900ms var(--ease-out-soft) 200ms backwards;
+  transition: translate 600ms var(--ease-out-soft) 200ms;
+}
+.is-done .ld-count > span {
+  translate: 0 110%;
+}

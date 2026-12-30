@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en-ZA" style="background:#070707">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f0f0e" />
+    <meta name="description" content="Wanade Botman, junior full-stack developer in Johannesburg. React, TypeScript, Node.js and PostgreSQL, from production healthcare apps to booking systems and budgeting apps." />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Wanade Botman · Full-stack developer" />
+    <meta property="og:description" content="Junior full-stack developer in Johannesburg. Web apps end to end, from the database to the screen." />
+    <meta property="og:image" content="/og.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preload" as="image" href="/img/portrait.webp" type="image/webp" fetchpriority="high" />
+    <script>
+      document.documentElement.classList.add('is-loading')
+    </script>
+    <style>
+      #boot { position: fixed; inset: 0; z-index: 90; background: #070707; color: #edebe6; display: none }
+      .boot #boot { display: block }
+      #boot p { position: absolute; margin: 0 }
+      #boot .n { left: 20px; bottom: 12px; font: 380 88px/1 'Newsreader Variable', Georgia, serif; letter-spacing: -0.04em; font-variation-settings: 'opsz' 72; font-variant-numeric: tabular-nums }
+      @media (min-width: 640px) {
+        #boot .n { left: 32px; bottom: 16px; font-size: 160px }
+      }
+    </style>
+    <script>
+      // The loading screen paints with the HTML, before any script or font has arrived, unless it will not run at all
+      try {
+        if (!matchMedia('(prefers-reduced-motion: reduce)').matches && sessionStorage.getItem('wb-seen') !== '1') document.documentElement.classList.add('boot')
+      } catch (e) {}
+    </script>
+    <title>Wanade Botman · Full-stack developer</title>
+  </head>
+  <body>
+    <div id="boot" aria-hidden="true"><p class="n">0</p></div>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
